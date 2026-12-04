@@ -24,6 +24,7 @@ import com.example.finanseapp.ui.components.TransactionRow
 import com.example.finanseapp.util.DateUtils
 import com.example.finanseapp.util.Formatters
 import com.example.finanseapp.util.ReportCalculator
+import com.example.finanseapp.util.TransactionSort
 import com.example.finanseapp.viewmodel.TransactionsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,6 +37,7 @@ fun TransactionsScreen(
     val transactions by viewModel.filteredTransactions.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val filter by viewModel.filter.collectAsState()
+    val sort by viewModel.sort.collectAsState()
     val message by viewModel.message.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -116,6 +118,15 @@ fun TransactionsScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item {
+                    AssistChip(
+                        onClick = {
+                            val all = TransactionSort.entries
+                            viewModel.setSort(all[(sort.ordinal + 1) % all.size])
+                        },
+                        label = { Text("Sortuj: " + sort.label) }
+                    )
+                }
                 item {
                     FilterChip(
                         selected = filter.type == null,

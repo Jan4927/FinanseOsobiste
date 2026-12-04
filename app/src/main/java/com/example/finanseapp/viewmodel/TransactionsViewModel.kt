@@ -11,6 +11,8 @@ import com.example.finanseapp.data.local.TransactionType
 import com.example.finanseapp.util.CsvExporter
 import com.example.finanseapp.util.TransactionFilter
 import com.example.finanseapp.util.TransactionFilters
+import com.example.finanseapp.util.TransactionSort
+import com.example.finanseapp.util.TransactionSorter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,9 +42,13 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
     private val _filter = MutableStateFlow(TransactionFilter())
     val filter: StateFlow<TransactionFilter> = _filter.asStateFlow()
 
+    private val _sort = MutableStateFlow(TransactionSort.DATE_DESC)
+    val sort: StateFlow<TransactionSort> = _sort.asStateFlow()
+
     val filteredTransactions: StateFlow<List<Transaction>> =
-        combine(repository.transactions, repository.categories, _filter) { transactions, categories, filter ->
-            TransactionFilters.apply(transactions, filter, categories)
+        combine(repository.transactions, repository.categories, _filter, _sort) { transactions, categories, filter, sort ->
+            val filtered = TransactionFilters.apply(transactions, filter, categories)
+            TransactionSorter.sort(filtered, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _editedTransaction = MutableStateFlow<Transaction?>(null)
@@ -69,6 +75,10 @@ class TransactionsViewModel(application: Application) : AndroidViewModel(applica
 
     fun setMonthFilter(month: String?) {
         _filter.value = _filter.value.copy(month = month)
+    }
+
+    fun setSort(sort: TransactionSort) {
+        _sort.value = sort
     }
 
     fun loadTransaction(id: Long) {
